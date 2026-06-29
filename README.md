@@ -1,92 +1,155 @@
-# frontend
+# sebsabi_frontend
 
+Short description
+A front-end application implemented primarily with Dart (likely a Flutter app) and containing native components (C++ / CMake) and platform-specific code (Swift for iOS). This repository provides the UI layer for the Sebsabi project and includes cross-platform client code and native integrations.
 
+Key goals
+- Cross-platform UI built with Dart (Flutter)
+- Native modules or plugins using C/C++ (CMake) for platform-specific functionality
+- iOS platform code present (Swift) for native platform integration
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Stack
+- Language(s): Dart (primary), C++ (native modules), CMake (native build scripts), Swift (iOS integration), HTML (possible web hosting assets)
+- Framework / runtime: Flutter (Dart) — assumed from the language composition and presence of native/CMake code
+- Notable native toolchain: CMake for native modules, Xcode for iOS builds, Android NDK for native Android code
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+## Typical project layout (conventional Flutter layout; adjust if your repo differs)
 ```
-cd existing_repo
-git remote add origin http://git.gebeya.training/sebsabi-capstone/frontend.git
-git branch -M main
-git push -uf origin main
+.
+├── android/                # Android platform integration (Gradle, native libs)
+├── ios/                    # iOS platform integration (Swift/Obj-C, Xcode project)
+├── lib/                    # Dart source code, UI and business logic
+├── test/                   # Dart unit & widget tests
+├── pubspec.yaml            # Dart/Flutter package manifest
+├── CMakeLists.txt          # native build configuration for C++ modules (if present)
+├── src/ or native/         # native C/C++ sources (if present)
+└── web/                    # web build (optional)
 ```
 
-## Integrate with your tools
+Because this repository includes C++ and CMake, expect native plugin code that requires additional host toolchains.
 
-- [ ] [Set up project integrations](http://git.gebeya.training/sebsabi-capstone/frontend/-/settings/integrations)
+---
 
-## Collaborate with your team
+## How to run (shortest path)
+Prerequisites
+- Flutter SDK (stable) and Dart (installed with Flutter)
+- Android SDK + Platform Tools (for Android)
+- Xcode (for iOS/macOS builds)
+- CMake and a C++ toolchain (for native plugin builds)
+- Android NDK (if Android native code is used)
+- Set environment variables: `ANDROID_SDK_ROOT`, `ANDROID_NDK_HOME`, `JAVA_HOME`
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+Common commands (from repo root)
+```bash
+# get packages
+flutter pub get
 
-## Test and Deploy
+# run on connected Android device or emulator
+flutter run -d android
 
-Use the built-in continuous integration in GitLab.
+# run on iOS (macOS host with Xcode)
+flutter run -d ios
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# build release APK
+flutter build apk --release
 
-***
+# build Android App Bundle
+flutter build appbundle --release
 
-# Editing this README
+# build iOS archive (macOS host)
+flutter build ipa --export-method ad-hoc
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+If the project is not Flutter but plain Dart, use:
+```bash
+# get packages
+dart pub get
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+# run
+dart run <entrypoint.dart>
+```
 
-## Name
-Choose a self-explaining name for your project.
+Native (C++/CMake) notes
+- If your repository contains a native plugin with a `CMakeLists.txt`, make sure CMake is installed.
+- For Android native builds, ensure `ANDROID_NDK_HOME` is set and that Gradle is configured to call CMake/ndk-build as needed.
+- For local native development, you can usually build the native artifact separately:
+```bash
+mkdir -p build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build .
+```
+- Refer to the plugin or platform `README` inside `android/` or `ios/` for platform-specific native build steps.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Testing & quality
+- Dart/Flutter tests:
+```bash
+flutter test
+```
+- Static analysis:
+```bash
+flutter analyze
+dart analyze
+```
+- Format:
+```bash
+dart format .
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Building for CI
+- Android: use `flutter build apk` on a machine with Android SDK/NDK installed.
+- iOS: CI must run on macOS with Xcode; use `flutter build ipa` or Xcode build steps.
+- For native C++ modules, CI environment must include CMake and the appropriate compilers.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Troubleshooting (common)
+- Flutter Doctor: run `flutter doctor -v` and resolve reported issues.
+- Missing SDK / NDK: ensure `ANDROID_SDK_ROOT`, `ANDROID_NDK_HOME` are set and that required components are installed.
+- Native build errors: inspect `CMakeLists.txt` and ensure CMake version is compatible; check native include/library paths.
+- iOS code signing issues: configure Xcode signing or use export options in CI.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+---
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+- Follow the existing code style in `lib/`. Run `dart format` before pushing.
+- Add tests for new features in `test/`.
+- Open a pull request with a descriptive title and testing instructions.
+- If you modify native modules, include platform-specific build instructions.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Example commands summary
+```bash
+# setup
+flutter pub get
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+# dev run
+flutter run -d emulator-5554
 
-## License
-For open source projects, say how it is licensed.
+# test
+flutter test
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+# analyze & format
+flutter analyze
+dart format .
+```
+
+---
+
+## Common follow-ups (examples you may want to add)
+- Where are the native C++ sources and how do they map to the Dart API (file & entry points)?
+- Is there a Flutter plugin directory or standalone package for the native integration?
+- What minimum Flutter SDK and platform versions are required to build?
+
+---
+
+## License & contact
+Add a `LICENSE` file and list maintainers/contacts. Provide instructions for how to reach maintainers (issues, Slack/email) and the expected response time.
